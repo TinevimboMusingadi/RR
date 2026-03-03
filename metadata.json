@@ -1,0 +1,7 @@
+{
+  "name": "Rese Rese RR",
+  "description": "A premium SaaS platform for gig work in Harare's high-density suburbs, connecting skilled workers with local opportunities.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
