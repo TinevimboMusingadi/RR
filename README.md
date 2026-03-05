@@ -45,11 +45,12 @@ Rese Rese RR is the digital infrastructure for the Zimbabwean hustle. It serves 
 
 ## Tech Stack
 
-- **React 19** + **TypeScript**
+- **React 19** + **TypeScript** + **React Router**
 - **Vite** (dev/build tooling)
 - **Tailwind CSS** (styling, dark mode via `class`)
 - **Lucide React** (icons)
 - **Google Gemini AI** (`@google/genai`) for the pricing estimator
+- **Backend:** Express, Prisma, PostgreSQL (JWT auth, bcrypt)
 
 ---
 
@@ -67,16 +68,19 @@ Rese Rese RR is the digital infrastructure for the Zimbabwean hustle. It serves 
 
 ## Run Locally
 
-**Prerequisites:** Node.js
+**Prerequisites:** Node.js, PostgreSQL (or Render Postgres)
+
+### Frontend
 
 1. Install dependencies:
    ```bash
    npm install
    ```
 
-2. Create `.env.local` and set your Gemini API key:
+2. Create `.env.local` for the frontend:
    ```
    GEMINI_API_KEY=your_gemini_api_key_here
+   VITE_API_URL=http://localhost:3001
    ```
 
 3. Start the dev server:
@@ -86,10 +90,36 @@ Rese Rese RR is the digital infrastructure for the Zimbabwean hustle. It serves 
 
 The app runs at `http://localhost:3000`.
 
-### Other Scripts
+### Backend
 
-- `npm run build` — Production build.
-- `npm run preview` — Preview production build locally.
+1. Copy `.env.example` to `.env` and set:
+   ```
+   DATABASE_URL=postgresql://user:password@localhost:5432/rese_rese_db
+   JWT_SECRET=your-secret-key
+   PORT=3001
+   ```
+
+2. Generate Prisma client and push schema:
+   ```bash
+   npm run db:generate
+   npm run db:push
+   ```
+
+3. Start the API server:
+   ```bash
+   npm run dev:server
+   ```
+
+The API runs at `http://localhost:3001`.
+
+### Scripts
+
+- `npm run dev` — Frontend dev server
+- `npm run dev:server` — Backend API server
+- `npm run build` — Production build (frontend)
+- `npm run preview` — Preview production build
+- `npm run db:generate` — Generate Prisma client
+- `npm run db:push` — Push schema to database
 
 ---
 
@@ -97,30 +127,52 @@ The app runs at `http://localhost:3000`.
 
 | Variable | Description |
 |----------|-------------|
-| `GEMINI_API_KEY` | Google Gemini API key (required for the AI Valuation Engine). |
+| `DATABASE_URL` | PostgreSQL connection string (backend) |
+| `JWT_SECRET` | Secret for JWT signing (backend) |
+| `PORT` | Backend server port (default 3001) |
+| `VITE_API_URL` | API base URL for frontend (default http://localhost:3001) |
+| `GEMINI_API_KEY` | Google Gemini API key (AI Valuation Engine) |
 
 ---
 
 ## Project Structure
 
 ```
-├── App.tsx           # Main app layout, dark mode, scroll progress
-├── index.tsx         # Entry point
-├── index.html        # HTML shell, Tailwind, fonts, scripts
+├── App.tsx              # Root: AuthProvider + Router
+├── router.tsx           # React Router config
+├── index.tsx            # Entry point
+├── index.html           # HTML shell, Tailwind, fonts
+├── contexts/
+│   └── AuthContext.tsx  # Auth state (login, signup, logout)
+├── lib/
+│   └── api.ts           # API helpers (auth, tasks)
+├── pages/
+│   ├── LandingPage.tsx  # Home (Hero, Features, etc.)
+│   ├── Login.tsx        # Login form
+│   ├── Signup.tsx       # Signup form (poster/pro role)
+│   ├── poster/          # Task poster dashboard
+│   │   ├── PosterLayout.tsx
+│   │   ├── PosterDashboard.tsx
+│   │   └── PostTask.tsx
+│   └── pro/             # Pro/worker dashboard
+│       ├── ProLayout.tsx
+│       ├── ProDashboard.tsx
+│       └── FindWork.tsx
 ├── components/
-│   ├── Navbar.tsx    # Logo, nav links, dark toggle, Get Started
-│   ├── Hero.tsx      # Hero section with CTAs, marquee
-│   ├── Features.tsx   # Four feature cards
-│   ├── HowItWorks.tsx # 3-step process
-│   ├── Categories.tsx # Service categories
-│   ├── AIEstimator.tsx # Gemini-powered price estimator
-│   ├── Community.tsx # Stats and Harare branding
-│   ├── Footer.tsx    # Footer content
-│   ├── CustomCursor.tsx # Custom cursor (desktop)
-│   └── AIGeneratedWorker.tsx # Hero visual element
-├── metadata.json     # App metadata
-├── types.ts          # Shared types
-└── vite.config.ts    # Vite config, env handling
+│   ├── ProtectedRoute.tsx
+│   ├── Navbar.tsx
+│   ├── Hero.tsx
+│   └── ...              # Features, Footer, etc.
+├── server/              # Express API
+│   ├── index.js
+│   ├── db.js
+│   ├── middleware/auth.js
+│   └── routes/
+│       ├── auth.js      # POST signup, login; GET me
+│       └── tasks.js      # GET, POST tasks
+├── prisma/
+│   └── schema.prisma   # User, Task models
+└── vite.config.ts
 ```
 
 ---
