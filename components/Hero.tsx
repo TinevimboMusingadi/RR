@@ -1,8 +1,12 @@
 
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import AIGeneratedWorker from './AIGeneratedWorker';
 
 const Hero: React.FC = () => {
+  const { user } = useAuth();
+
   return (
     <section className="relative pt-32 pb-20 lg:pt-56 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -25,13 +29,19 @@ const Hero: React.FC = () => {
             </p>
             
             <div className="flex flex-col sm:flex-row items-center space-y-5 sm:space-y-0 sm:space-x-6">
-              <button className="group w-full sm:w-auto px-12 py-6 bg-black dark:bg-white text-white dark:text-black font-black rounded-full hover:scale-105 transition-all text-xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] dark:shadow-[0_20px_50px_rgba(255,255,255,0.05)] flex items-center justify-center space-x-3">
+              <Link
+                to={user?.role === 'poster' ? '/poster/post-task' : '/signup'}
+                className="group w-full sm:w-auto px-12 py-6 bg-black dark:bg-white text-white dark:text-black font-black rounded-full hover:scale-105 transition-all text-xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] dark:shadow-[0_20px_50px_rgba(255,255,255,0.05)] flex items-center justify-center space-x-3"
+              >
                 <span>POST A TASK</span>
                 <span className="group-hover:translate-x-1 transition-transform">→</span>
-              </button>
-              <button className="w-full sm:w-auto px-12 py-6 bg-transparent text-black dark:text-white border-4 border-black dark:border-white font-black rounded-full hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all text-xl">
+              </Link>
+              <Link
+                to={user?.role === 'pro' ? '/pro/find-work' : '/signup'}
+                className="w-full sm:w-auto px-12 py-6 bg-transparent text-black dark:text-white border-4 border-black dark:border-white font-black rounded-full hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all text-xl text-center"
+              >
                 JOIN AS PRO
-              </button>
+              </Link>
             </div>
             
             <div className="mt-16 flex items-center space-x-6">
